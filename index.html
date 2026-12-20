@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Communication Channel. — 罗德岛动态频道</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fixed Dynamic Background Layer -->
+  <div id="bg-layer" aria-hidden="true">
+    <canvas id="wireframe-canvas"></canvas>
+    <div class="bg-noise"></div>
+    <div class="bg-decor-layer" id="bg-decor-layer">
+      <div class="bg-hollow-text bg-hollow-top" data-parallax="0.12">COMMUNICATION</div>
+      <div class="bg-hollow-text bg-hollow-mid" data-parallax="-0.08">CHANNEL</div>
+      <div class="bg-hollow-text bg-hollow-bot" data-parallax="0.06">RHODES ISLAND // PRTS</div>
+
+      <!-- Geometric stars, polylines & kaomoji -->
+      <div class="bg-float-el bg-star-1" data-parallax="0.18">☆</div>
+      <div class="bg-float-el bg-star-2" data-parallax="-0.14">★</div>
+      <div class="bg-float-el bg-star-3" data-parallax="0.22">☆</div>
+      <div class="bg-float-el bg-kaomoji" data-parallax="-0.10">:D</div>
+      <div class="bg-float-el bg-kaomoji-2" data-parallax="0.15">^ω^</div>
+
+      <svg class="bg-polyline bg-poly-1" data-parallax="0.09" viewBox="0 0 260 90" fill="none">
+        <polyline points="0,70 48,70 72,22 140,22 162,56 260,56" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" />
+        <circle cx="72" cy="22" r="3.5" fill="#22C7C9" />
+        <circle cx="162" cy="56" r="3" stroke="#ffffff" stroke-width="1.5" fill="none" />
+      </svg>
+
+      <svg class="bg-polyline bg-poly-2" data-parallax="-0.11" viewBox="0 0 220 80" fill="none">
+        <polyline points="0,18 66,18 90,60 170,60 190,30 220,30" stroke="rgba(45,49,53,0.18)" stroke-width="1.5" />
+        <rect x="86" y="56" width="8" height="8" fill="#22C7C9" opacity="0.7" />
+      </svg>
+    </div>
+
+    <!-- Bottom-left tiny tech badge -->
+    <div class="bg-corner-badge">
+      <span class="badge-dot" id="sync-status-dot"></span>
+      <span>LINK UP AND LIVE REAL / ACCESS NOW</span>
+      <span class="badge-sep">//</span>
+      <span id="sync-mode-badge">LOCAL MODE</span>
+      <span class="badge-sep">//</span>
+      <span id="telemetry-clock">RI-NET 20:44</span>
+    </div>
+  </div>
+
+  <!-- Top-Left Floating Capsule Header -->
+  <header class="top-capsule" id="top-capsule">
+    <button class="capsule-back-btn" id="btn-scroll-top" title="回到顶部 / 重置筛选" aria-label="回到顶部">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </button>
+
+    <!-- Cyan Ribbon Loop Logo -->
+    <div class="capsule-logo" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 36 36" fill="none">
+        <path d="M18 4C25.732 4 32 10.268 32 18C32 25.732 25.732 32 18 32C11.8 32 6.55 27.96 4.7 22.35" stroke="#22C7C9" stroke-width="3.2" stroke-linecap="round" />
+        <path d="M18 32C10.268 32 4 25.732 4 18C4 10.268 10.268 4 18 4C22.4 4 26.32 6.03 28.88 9.2" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+        <path d="M12.5 18.5C12.5 14.9 15.2 12 18.5 12C21.8 12 24 14.5 24 17.8C24 21.1 21.3 23.8 18 23.8C15.9 23.8 14.2 22.7 13.3 21" stroke="#22C7C9" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="18.2" cy="17.8" r="2.2" fill="#22C7C9" />
+      </svg>
+    </div>
+
+    <span class="capsule-sep">-/</span>
+
+    <div class="capsule-title">
+      <span class="capsule-title-line">Communication</span>
+      <span class="capsule-title-line">Channel<span class="accent-dot">.</span></span>
+    </div>
+  </header>
+
+  <!-- Active Tag Filter Banner (shown only when a #tag is selected) -->
+  <div class="active-tag-bar hidden" id="active-tag-bar">
+    <span class="tag-bar-label">TAG FILTER</span>
+    <span class="tag-bar-value" id="active-tag-value">#罗德岛日常</span>
+    <button class="tag-bar-clear" id="btn-clear-tag" title="清除标签筛选">✕</button>
+  </div>
+
+  <!-- Main Content: Dual-Column Masonry Feed -->
+  <main class="feed-shell">
+    <div class="feed-masonry" id="feed-masonry">
+      <!-- Columns populated dynamically for true balanced masonry -->
+    </div>
+    <div class="feed-empty hidden" id="feed-empty">
+      <div class="empty-icon">:D</div>
+      <div class="empty-title" id="empty-title">暂无符合条件的动态</div>
+      <div class="empty-sub">点击右下角「+ 发布动态」分享你的罗德岛日常吧</div>
+    </div>
+  </main>
+
+  <!-- Bottom-Left Floating Filter Widget -->
+  <div class="filter-widget" id="filter-widget">
+    <!-- Frosted Glass Popover Menu -->
+    <div class="filter-popover hidden" id="filter-popover" role="menu">
+      <div class="popover-section-label">CHANNEL FILTER</div>
+      <button class="filter-option active" data-filter="all" role="menuitem">
+        <span class="opt-indicator"></span>
+        <span class="opt-text">全部</span>
+        <span class="opt-count" id="count-all">0</span>
+      </button>
+      <button class="filter-option" data-filter="liked" role="menuitem">
+        <span class="opt-indicator"></span>
+        <span class="opt-text">我的赞</span>
+        <span class="opt-count" id="count-liked">0</span>
+      </button>
+      <button class="filter-option" data-filter="mine" role="menuitem">
+        <span class="opt-indicator"></span>
+        <span class="opt-text">我的发布</span>
+        <span class="opt-count" id="count-mine">0</span>
+      </button>
+
+      <div class="popover-divider"></div>
+      <div class="popover-section-label">TERMINAL DATA</div>
+      <div class="popover-data-actions">
+        <button class="data-mini-btn" id="btn-export-data" title="导出本地数据为 JSON">导出</button>
+        <button class="data-mini-btn" id="btn-import-data" title="从 JSON 备份恢复">导入</button>
+        <button class="data-mini-btn danger" id="btn-reset-data" title="重置为初始预设动态">重置</button>
+      </div>
+      <button class="admin-mode-btn" id="btn-admin-mode" title="输入管理员密码后可删除任意群友动态">
+        <span>🛡️ 管理员模式</span>
+        <span class="admin-state-tag" id="admin-state-tag">OFF</span>
+      </button>
+      <input type="file" id="import-file-input" accept="application/json" hidden />
+    </div>
+
+    <!-- Trigger Button -->
+    <button class="filter-trigger" id="filter-trigger" aria-expanded="false" aria-haspopup="true">
+      <span class="filter-bubble-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <defs>
+            <linearGradient id="bubbleGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6FE3E5" />
+              <stop offset="55%" stop-color="#22C7C9" />
+              <stop offset="100%" stop-color="#59737A" />
+            </linearGradient>
+          </defs>
+          <path d="M16 4C9.373 4 4 8.75 4 14.6C4 17.65 5.46 20.4 7.82 22.34L6.4 27.6L11.95 25.18C13.23 25.46 14.59 25.6 16 25.6C22.627 25.6 28 20.85 28 15C28 9.15 22.627 4 16 4Z" fill="url(#bubbleGrad)" />
+          <circle cx="11.5" cy="14.8" r="1.6" fill="#FFFFFF" />
+          <circle cx="16" cy="14.8" r="1.6" fill="#FFFFFF" />
+          <circle cx="20.5" cy="14.8" r="1.6" fill="#FFFFFF" />
+        </svg>
+      </span>
+      <span class="filter-pill-label" id="filter-current-label">全部</span>
+    </button>
+  </div>
+
+  <!-- Bottom-Right Floating Publish Button -->
+  <button class="publish-fab" id="btn-open-composer">
+    <span class="fab-plus" aria-hidden="true">+</span>
+    <span class="fab-text">发布动态</span>
+  </button>
+
+  <!-- Toast Notification Container (NPC interactions & system feedback) -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Detail Lightbox Modal -->
+  <div class="modal-backdrop hidden" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-type-label">
+    <div class="glass-modal detail-dialog">
+      <div class="modal-topbar">
+        <div class="modal-topbar-left">
+          <span class="modal-type-tag" id="detail-type-label">Pic.</span>
+          <span class="modal-meta-id" id="detail-post-id">CH-001</span>
+        </div>
+        <button class="modal-close-btn" id="btn-close-detail" aria-label="关闭详情">✕</button>
+      </div>
+
+      <div class="detail-body">
+        <!-- Left Media Pane -->
+        <div class="detail-media-pane" id="detail-media-pane">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Right Info & Comments Pane -->
+        <div class="detail-info-pane">
+          <div class="detail-author-row">
+            <img class="detail-avatar" id="detail-avatar" src="" alt="" />
+            <div class="detail-author-meta">
+              <div class="detail-author-name" id="detail-author-name"></div>
+              <div class="detail-timestamp" id="detail-timestamp"></div>
+            </div>
+            <button class="detail-delete-btn hidden" id="btn-delete-post" title="删除这条动态">删除</button>
+          </div>
+
+          <div class="detail-caption-scroll">
+            <div class="detail-caption" id="detail-caption"></div>
+            <div class="detail-tags" id="detail-tags"></div>
+
+            <div class="detail-actions-bar">
+              <button class="like-btn" id="detail-like-btn">
+                <span class="like-circle">
+                  <svg class="like-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                </span>
+                <span class="like-text">点赞</span>
+                <span class="like-count" id="detail-like-count">0</span>
+              </button>
+              <div class="liked-by-strip" id="detail-liked-by"></div>
+            </div>
+
+            <div class="comments-section">
+              <div class="comments-header">
+                <span>COMMENTS</span>
+                <span class="comments-count-badge" id="detail-comment-count">0</span>
+              </div>
+              <div class="comments-list" id="detail-comments-list"></div>
+            </div>
+          </div>
+
+          <!-- Comment Input Footer -->
+          <form class="comment-form" id="comment-form">
+            <input type="text" class="comment-input" id="comment-input" placeholder="写下你的回应..." maxlength="200" autocomplete="off" />
+            <button type="submit" class="comment-send-btn">发送</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Composer Modal -->
+  <div class="modal-backdrop hidden" id="composer-modal" role="dialog" aria-modal="true" aria-labelledby="composer-title">
+    <div class="glass-modal composer-dialog">
+      <div class="modal-topbar">
+        <div class="modal-topbar-left">
+          <span class="modal-type-tag" id="composer-title">New Post.</span>
+          <span class="modal-meta-id">RHODES TERMINAL</span>
+        </div>
+        <button class="modal-close-btn" id="btn-close-composer" aria-label="关闭发布弹窗">✕</button>
+      </div>
+
+      <form class="composer-body" id="composer-form">
+        <!-- Row 1: Post Type & Identity -->
+        <div class="composer-grid-top">
+          <div class="composer-field">
+            <label class="field-label">动态类型 / TYPE</label>
+            <div class="type-segment" id="composer-type-segment">
+              <button type="button" class="seg-btn active" data-type="Pic.">Pic. 图文</button>
+              <button type="button" class="seg-btn" data-type="Text.">Text. 文字</button>
+              <button type="button" class="seg-btn" data-type="Music.">Music. 音乐</button>
+            </div>
+          </div>
+
+          <div class="composer-field">
+            <label class="field-label">发布身份 / IDENTITY</label>
+            <div class="identity-editor">
+              <label class="avatar-upload-trigger" title="点击自定义上传头像">
+                <img id="composer-avatar-preview" src="" alt="发布者头像" />
+                <span class="avatar-edit-badge">✎</span>
+                <input type="file" id="composer-avatar-input" accept="image/*" hidden />
+              </label>
+              <div class="identity-inputs">
+                <input type="text" id="composer-nickname" class="text-input" value="博士" maxlength="20" placeholder="输入自定义昵称..." />
+                <div class="identity-presets" id="identity-presets">
+                  <button type="button" class="preset-chip" data-preset="doctor">博士</button>
+                  <button type="button" class="preset-chip" data-preset="amiya">阿米娅</button>
+                  <button type="button" class="preset-chip" data-preset="exusiai">能天使</button>
+                  <button type="button" class="preset-chip" data-preset="closure">可露希尔</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pic. Image Dropzone -->
+        <div class="composer-field" id="composer-pic-section">
+          <label class="field-label">上传图片 / IMAGES <span class="field-hint">支持单图或多图拖拽上传</span></label>
+          <div class="dropzone" id="composer-dropzone">
+            <input type="file" id="composer-image-input" accept="image/*" multiple hidden />
+            <div class="dropzone-prompt" id="dropzone-prompt">
+              <div class="dropzone-icon">+</div>
+              <div class="dropzone-text">点击选择或拖拽图片到此处</div>
+              <div class="dropzone-sub">PNG / JPG / WEBP / GIF · 本地 IndexedDB 安全保存</div>
+            </div>
+            <div class="preview-grid hidden" id="composer-preview-grid"></div>
+          </div>
+        </div>
+
+        <!-- Text. Cover Subtitle (optional) -->
+        <div class="composer-field hidden" id="composer-text-section">
+          <label class="field-label">科技封面标题 / COVER HEADLINE <span class="field-hint">将显示在青色渐变封面上</span></label>
+          <input type="text" id="composer-cover-title" class="text-input" maxlength="40" placeholder="例如：罗德岛甲板晚间通告 / 今日份摸鱼心得..." />
+        </div>
+
+        <!-- Music. Track Info -->
+        <div class="composer-field hidden" id="composer-music-section">
+          <label class="field-label">曲目信息 / TRACK INFO</label>
+          <div class="music-inputs-row">
+            <input type="text" id="composer-track-title" class="text-input" maxlength="40" placeholder="曲名，如：Deck Breeze (Lo-Fi)" />
+            <input type="text" id="composer-track-artist" class="text-input" maxlength="30" placeholder="歌手/来源，如：AUS / 塞壬唱片" />
+          </div>
+        </div>
+
+        <!-- Caption + Emoji + Tags -->
+        <div class="composer-field">
+          <label class="field-label">配文内容 / CAPTION</label>
+          <textarea id="composer-caption" class="textarea-input" rows="4" maxlength="600" placeholder="分享此刻的罗德岛日常... 支持直接输入 #话题标签"></textarea>
+
+          <!-- Quick Emoji Bar -->
+          <div class="emoji-bar" id="composer-emoji-bar">
+            <span class="bar-mini-label">EMOJI</span>
+            <button type="button" class="emoji-btn">✨</button>
+            <button type="button" class="emoji-btn">☕</button>
+            <button type="button" class="emoji-btn">🍰</button>
+            <button type="button" class="emoji-btn">🐱</button>
+            <button type="button" class="emoji-btn">🌧️</button>
+            <button type="button" class="emoji-btn">🎵</button>
+            <button type="button" class="emoji-btn">💤</button>
+            <button type="button" class="emoji-btn">🔥</button>
+            <button type="button" class="emoji-btn">💙</button>
+            <button type="button" class="emoji-btn">📸</button>
+            <button type="button" class="emoji-btn">:D</button>
+            <button type="button" class="emoji-btn">(｡･ω･｡)</button>
+          </div>
+
+          <!-- Quick Tag Chips -->
+          <div class="tag-picker-row">
+            <span class="bar-mini-label">TAGS</span>
+            <button type="button" class="tag-chip" data-tag="#罗德岛日常">#罗德岛日常</button>
+            <button type="button" class="tag-chip" data-tag="#食堂评测">#食堂评测</button>
+            <button type="button" class="tag-chip" data-tag="#基建摸鱼">#基建摸鱼</button>
+            <button type="button" class="tag-chip" data-tag="#甲板风景">#甲板风景</button>
+            <button type="button" class="tag-chip" data-tag="#作战间隙">#作战间隙</button>
+          </div>
+        </div>
+
+        <!-- Bottom Options & Submit -->
+        <div class="composer-footer">
+          <label class="private-toggle">
+            <input type="checkbox" id="composer-private" />
+            <span class="toggle-box"></span>
+            <span class="toggle-text">&lt;仅自身可见&gt;</span>
+          </label>
+
+          <div class="composer-submit-group">
+            <button type="button" class="btn-secondary" id="btn-cancel-composer">取消</button>
+            <button type="submit" class="btn-primary" id="btn-submit-post">发布至频道</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
